@@ -51,6 +51,7 @@ import { createChatTransport, CLIENT_CAPABILITIES } from "@/lib/chatTransport";
 import type { ToolHandler } from "../../toolRegistry";
 import { CLOSE_SESSION_TIMEOUT_MS, closeBrowserSession, getBrowserBridge, isDesktopBrowserAvailable, type BrowserBridge } from "./bridge";
 import { APP_NEEDS_DESKTOP_ERROR } from "./browseOpen";
+import { createShadowCommitCheck } from "./commitCheck";
 import { peBase, safeParseObject } from "./shared";
 import { APP_LAUNCH_ALLOWANCE_MS, appArgOf, appSessionFor, desktopAppsAvailable, isIsolatedQaCall, rememberRunSession, runSessionId } from "./isolation";
 import { acquireBrowseSlot } from "@/lib/browseRunLimiter";
@@ -712,6 +713,9 @@ const runBrowseAgentBody = async (
     }
   };
 
+  // Reports commit-like clicks to the backend log (shadow mode); never affects the run.
+  const commitCheck = createShadowCommitCheck(goal);
+
   const session = createBrowseAgentSession({
     signal: context?.signal,
     ...(deadlineMs !== undefined ? { deadlineMs } : {}),
@@ -737,6 +741,7 @@ const runBrowseAgentBody = async (
       // Guard-refused calls never reach here, so the trail holds model calls that ran.
       let end: ReturnType<NonNullable<typeof recorder>["onToolCall"]> | undefined;
       let traceEnd: ReturnType<NonNullable<typeof traceRecorder>["onToolCall"]> | undefined;
+      commitCheck.beforeCall(call.toolName, call.input);
       try {
         end = recorder?.onToolCall(call);
         traceEnd = traceRecorder?.onToolCall(call, { signal });
@@ -756,6 +761,7 @@ const runBrowseAgentBody = async (
                 "browse_agent",
               );
         end?.({ output });
+        commitCheck.afterCall(call.toolName, output);
         notePlacedScreenshot(call.toolName, output);
         // Awaited: the step frame must show the page right after this step.
         const carried = await traceEnd?.({ output }).catch(() => undefined);
