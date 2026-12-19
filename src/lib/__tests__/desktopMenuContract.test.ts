@@ -18,7 +18,7 @@ import { getCommands } from "@/lib/commands/registry";
  *  - when ../pen-editor-desktop exists, the ids are read out of the real menu
  *    template, so an id typed only on the desktop side fails too.
  *
- * Keep this list, pen-editor/CLAUDE.md ("Desktop shell bridge") and
+ * Keep this list, pen-editor/docs/agents/desktop-and-panel.md ("Desktop shell bridge") and
  * pen-editor-desktop/CLAUDE.md ("Cross-repo contract") in sync.
  */
 const MENU_FORWARDED_COMMAND_IDS = [

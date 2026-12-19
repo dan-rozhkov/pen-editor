@@ -4,7 +4,7 @@
  * just-set image fill's Sprite to actually be attached before extracting
  * pixels. Split into its own module — with no PixiJS import — so it can be
  * unit-tested without initializing a WebGL context (hard rule in this repo:
- * see `pen-editor/CLAUDE.md`).
+ * see `pen-editor/docs/agents/testing.md`).
  *
  * A load is tracked as a plain Promise from the moment it starts (network
  * fetch / Assets.load / CORS-proxy retry chain) until it settles — success or

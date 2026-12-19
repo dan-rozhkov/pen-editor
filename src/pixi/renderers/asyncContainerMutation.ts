@@ -4,7 +4,7 @@
  * The canonical case is an image-fill texture finishing its network load and
  * `onReady` attaching the Sprite seconds after `applyImageFill` ran.
  *
- * The rendering-performance invariant (see `pen-editor/CLAUDE.md`, "Raster
+ * The rendering-performance invariant (see `pen-editor/docs/agents/rendering.md`, "Raster
  * cache") requires every such mutation to call both
  * `rasterCacheManager.onDirectContainerMutation(...)` and
  * `requestCanvasRender()`. Renderers don't own either (the manager lives
